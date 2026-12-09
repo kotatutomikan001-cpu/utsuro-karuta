@@ -1875,7 +1875,9 @@
           gamepadPrevButtons['stickLeft'] = left; gamepadPrevButtons['stickRight'] = right;
         }
 
-        if (!isActionGameRunning && !(activeMode === 'slide' && isGameActive)) {
+        const modalOpen = document.getElementById("retire-modal").style.display === "flex" ||
+          document.getElementById("clear-modal").style.display === "flex";
+        if ((!isActionGameRunning || modalOpen) && !(activeMode === 'slide' && isGameActive && !modalOpen)) {
           updateGamepadNavTargets();
 
           if (gpNavTargetElements.length > 0) {
@@ -1905,10 +1907,12 @@
             isResultScreenActive = false;
             showTimeUpScreen();
           } else if (document.getElementById("retire-modal").style.display === "flex") {
-            closeRetireConfirm();
+            const focused = gpNavTargetElements[gpNavIndex];
+            if (focused) focused.click(); else closeRetireConfirm();
           } else if (document.getElementById("clear-modal").style.display === "flex") {
-            const retryBtn = document.getElementById("result-retry-btn");
-            if (retryBtn) retryBtn.click();
+            const focused = gpNavTargetElements[gpNavIndex];
+            if (focused) focused.click();
+            else { const retryBtn = document.getElementById("result-retry-btn"); if (retryBtn) retryBtn.click(); }
           } else if (isElVisible("qix-deal-overlay")) {
             dealQixCardsAndStart();
           } else if (isElVisible("breakout-deal-overlay")) {
