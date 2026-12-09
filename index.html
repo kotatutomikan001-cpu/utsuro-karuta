@@ -1675,13 +1675,19 @@
     let gpNavIndex = 0;
 
     // 初回読み込み時にSEをプリロード＆隠しボタン表示更新
+    let gpPollStarted = false;
+    function startGamepadPoll() {
+      if (gpPollStarted) return;
+      gpPollStarted = true;
+      requestAnimationFrame(pollGamepadInput);
+    }
     window.addEventListener('DOMContentLoaded', () => {
       preloadSE(CARD_GET_SE_FILE);
       preloadSE(BLOCK_HIT_SE_FILE);
       updateKarutaSecretButton();
-      
-      requestAnimationFrame(pollGamepadInput);
+      startGamepadPoll();
     });
+    startGamepadPoll();
 
     function updateGamepadNavTargets() {
       document.querySelectorAll('.gp-focused').forEach(el => el.classList.remove('gp-focused'));
@@ -1812,7 +1818,6 @@
       }
 
       if (gp) {
-        initAudioContext();
 
         const threshold = 0.5;
         const stickX = gp.axes[0] || 0;
@@ -1844,6 +1849,7 @@
           const isDown = gp.buttons[btnIdx] && gp.buttons[btnIdx].pressed;
           const wasDown = gamepadPrevButtons[btnIdx] || false;
           gamepadPrevButtons[btnIdx] = isDown;
+          if (isDown && !wasDown) initAudioContext();
           return isDown && !wasDown;
         }
 
