@@ -1705,8 +1705,11 @@
         selector = "#slide-title-screen button";
       } else if (document.getElementById("breakout-title-screen").style.display !== "none") {
         selector = "#breakout-title-screen button";
-      } else if (document.getElementById("qix-title-screen").style.display !== "none") {
+      } else if (document.getElementById("qix-title-screen").style.display !== "none" ||
+                     document.getElementById("quiz-title-screen").style.display !== "none") {
         selector = "#qix-title-screen button";
+      } else if (document.getElementById("quiz-title-screen").style.display !== "none") {
+        selector = "#quiz-title-screen button";
       } else if (document.getElementById("album-screen").style.display !== "none") {
         selector = "#album-screen .cancel-btn, #album-screen .sort-btn, #hidden-debug-btn, #album-screen .album-card";
       } else if (activeMode === 'karuta' && isGameActive) {
@@ -1714,9 +1717,11 @@
       } else if (activeMode === 'shinki' && isGameActive) {
         selector = "#shinki-board-container .shinki-card:not(.matched)";
       } else if (activeMode === 'puzzle' && isGameActive) {
-        selector = "#puzzle-tray .puzzle-piece, #puzzle-grid .puzzle-slot";
+        selector = "#puzzle-tray .puzzle-piece, #puzzle-tray .tray-slot, #puzzle-grid .puzzle-slot";
       } else if (activeMode === 'slide' && isGameActive) {
         selector = "#slide-grid .slide-tile:not(.empty)";
+      } else if (activeMode === 'quiz' && isGameActive) {
+        selector = "#quiz-voice-box, #quiz-choices button";
       }
 
       if (selector) {
@@ -1838,7 +1843,18 @@
 
         const isActionGameRunning = (activeMode === 'qix' || activeMode === 'breakout') && isGameActive;
 
-        if (!isActionGameRunning) {
+        if (activeMode === 'slide' && isGameActive) {
+          const emptyIdx = slideTiles.indexOf(8);
+          const er = Math.floor(emptyIdx / 3), ec = emptyIdx % 3;
+          if ((isButtonPressed(12) || (up && !gamepadPrevButtons['stickUp'])) && er < 2) onSlideTileClick(emptyIdx + 3);
+          if ((isButtonPressed(13) || (down && !gamepadPrevButtons['stickDown'])) && er > 0) onSlideTileClick(emptyIdx - 3);
+          if ((isButtonPressed(14) || (left && !gamepadPrevButtons['stickLeft'])) && ec < 2) onSlideTileClick(emptyIdx + 1);
+          if ((isButtonPressed(15) || (right && !gamepadPrevButtons['stickRight'])) && ec > 0) onSlideTileClick(emptyIdx - 1);
+          gamepadPrevButtons['stickUp'] = up; gamepadPrevButtons['stickDown'] = down;
+          gamepadPrevButtons['stickLeft'] = left; gamepadPrevButtons['stickRight'] = right;
+        }
+
+        if (!isActionGameRunning && !(activeMode === 'slide' && isGameActive)) {
           updateGamepadNavTargets();
 
           if (gpNavTargetElements.length > 0) {
@@ -1887,25 +1903,7 @@
           } else if (gpNavTargetElements.length > 0 && gpNavTargetElements[gpNavIndex]) {
             const focusedEl = gpNavTargetElements[gpNavIndex];
 
-            if (activeMode === 'puzzle' && isGameActive) {
-              if (focusedEl.classList.contains('puzzle-piece')) {
-                const pieceId = focusedEl.id;
-                const pieceObj = puzzleTrayPieces.find(p => p && p.uid === pieceId);
-                if (pieceObj) {
-                  pieceObj.currentRotation = (pieceObj.currentRotation + 90) % 360;
-                  renderPuzzleBoard();
-                  checkPuzzleCompletion();
-                }
-              } else if (focusedEl.classList.contains('puzzle-slot')) {
-                const slotIdx = parseInt(focusedEl.id.replace('puzzle-slot-', ''));
-                const availablePiece = puzzleTrayPieces.find(p => p !== null);
-                if (availablePiece && !isNaN(slotIdx)) {
-                  placePieceIntoSlot(availablePiece.uid, slotIdx);
-                }
-              }
-            } else {
-              focusedEl.click();
-            }
+            focusedEl.click();
           }
         }
 
@@ -1931,6 +1929,22 @@
                      document.getElementById("breakout-title-screen").style.display !== "none" ||
                      document.getElementById("qix-title-screen").style.display !== "none") {
             showMainTitleScreen();
+          }
+        }
+
+        if (isButtonPressed(2)) {
+          if (activeMode === 'quiz' && isGameActive) playQuizVoice();
+          else if (activeMode === 'karuta' && isGameActive) playCurrentVoice();
+          else if (activeMode === 'puzzle' && isGameActive) {
+            const uid = selectedPuzzlePieceUid ||
+              (gpNavTargetElements[gpNavIndex] && gpNavTargetElements[gpNavIndex].classList.contains('puzzle-piece')
+                ? gpNavTargetElements[gpNavIndex].id : null);
+            const piece = [...puzzleTrayPieces, ...puzzleSlots].find(p => p && p.uid === uid);
+            if (piece) {
+              piece.currentRotation = (piece.currentRotation + 90) % 360;
+              renderPuzzleBoard();
+              checkPuzzleCompletion();
+            }
           }
         }
 
