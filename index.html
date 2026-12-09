@@ -2141,7 +2141,7 @@
       const validData = getValidGameData();
       let unlockedCount = 0;
       
-      const displayData = (albumMode === 'slide_select') ? getSlideSelectableData() : allData;
+      const displayData = (albumMode === 'slide_select') ? getSlideSelectableData() : validData;
       
       let sortedData = [...displayData];
       if (albumMode !== 'slide_select') {
