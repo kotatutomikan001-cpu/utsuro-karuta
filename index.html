@@ -1700,7 +1700,7 @@
       } else if (document.getElementById("image-modal").style.display === "flex") {
         selector = "#image-modal button";
       } else if (document.getElementById("main-title-screen").style.display !== "none") {
-        selector = "#main-title-screen button";
+        selector = "#main-menu-btn-group button, #main-title-screen .opt-btn";
       } else if (document.getElementById("karuta-title-screen").style.display !== "none") {
         selector = "#karuta-title-screen button";
       } else if (document.getElementById("shinki-title-screen").style.display !== "none") {
@@ -1731,6 +1731,10 @@
       }
 
       if (selector) {
+        if (selector !== updateGamepadNavTargets._lastSelector) {
+          updateGamepadNavTargets._lastSelector = selector;
+          gpNavIndex = 0;
+        }
         const prevEl = gpNavTargetElements[gpNavIndex];
         const prevId = prevEl && prevEl.id ? prevEl.id : null;
         gpNavTargetElements = Array.from(document.querySelectorAll(selector)).filter(el => el.offsetParent !== null);
@@ -1805,6 +1809,11 @@
           gpNavTargetElements[gpNavIndex].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
       }
+    }
+
+    function isElVisible(id) {
+      const el = document.getElementById(id);
+      return !!el && el.offsetParent !== null && getComputedStyle(el).display !== "none";
     }
 
     function pollGamepadInput() {
@@ -1900,17 +1909,17 @@
           } else if (document.getElementById("clear-modal").style.display === "flex") {
             const retryBtn = document.getElementById("result-retry-btn");
             if (retryBtn) retryBtn.click();
-          } else if (document.getElementById("qix-deal-overlay") && document.getElementById("qix-deal-overlay").style.display !== "none") {
+          } else if (isElVisible("qix-deal-overlay")) {
             dealQixCardsAndStart();
-          } else if (document.getElementById("breakout-deal-overlay") && document.getElementById("breakout-deal-overlay").style.display !== "none") {
+          } else if (isElVisible("breakout-deal-overlay")) {
             dealBreakoutCardsAndStart();
-          } else if (document.getElementById("puzzle-deal-overlay") && document.getElementById("puzzle-deal-overlay").style.display !== "none") {
+          } else if (isElVisible("puzzle-deal-overlay")) {
             dealPuzzleCardsAndStart();
-          } else if (document.getElementById("slide-deal-overlay") && document.getElementById("slide-deal-overlay").style.display !== "none") {
+          } else if (isElVisible("slide-deal-overlay")) {
             dealSlideCardsAndStart();
-          } else if (document.getElementById("shinki-deal-overlay") && document.getElementById("shinki-deal-overlay").style.display !== "none") {
+          } else if (isElVisible("shinki-deal-overlay")) {
             dealShinkiCardsAndStart();
-          } else if (document.getElementById("deal-overlay") && document.getElementById("deal-overlay").style.display !== "none") {
+          } else if (isElVisible("deal-overlay")) {
             dealCardsAndStart();
           } else if (gpNavTargetElements.length > 0 && gpNavTargetElements[gpNavIndex]) {
             const focusedEl = gpNavTargetElements[gpNavIndex];
