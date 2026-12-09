@@ -57,7 +57,7 @@
     .gp-focused {
       outline: 4px solid #ffd700 !important;
       box-shadow: 0 0 25px #ffd700, 0 0 10px #fff !important;
-      transform: scale(1.05) !important;
+      transform: rotate(var(--rot, 0deg)) scale(1.05) !important;
       z-index: 100 !important;
     }
 
@@ -1717,7 +1717,7 @@
       } else if (activeMode === 'shinki' && isGameActive) {
         selector = "#shinki-board-container .shinki-card:not(.matched)";
       } else if (activeMode === 'puzzle' && isGameActive) {
-        selector = "#puzzle-tray .puzzle-piece, #puzzle-tray .tray-slot, #puzzle-grid .puzzle-slot";
+        selector = "#puzzle-tray .puzzle-piece, #puzzle-tray .tray-slot:empty, #puzzle-grid .puzzle-piece, #puzzle-grid .puzzle-slot:empty";
       } else if (activeMode === 'slide' && isGameActive) {
         selector = "#slide-grid .slide-tile:not(.empty)";
       } else if (activeMode === 'quiz' && isGameActive) {
@@ -1725,7 +1725,13 @@
       }
 
       if (selector) {
+        const prevEl = gpNavTargetElements[gpNavIndex];
+        const prevId = prevEl && prevEl.id ? prevEl.id : null;
         gpNavTargetElements = Array.from(document.querySelectorAll(selector)).filter(el => el.offsetParent !== null);
+        if (prevId) {
+          const found = gpNavTargetElements.findIndex(el => el.id === prevId);
+          if (found !== -1) gpNavIndex = found;
+        }
         if (gpNavIndex >= gpNavTargetElements.length) gpNavIndex = 0;
         if (gpNavTargetElements.length > 0) {
           gpNavTargetElements[gpNavIndex].classList.add('gp-focused');
@@ -1932,13 +1938,14 @@
           }
         }
 
-        if (isButtonPressed(2)) {
+        if (isButtonPressed(2) || isButtonPressed(3)) {
           if (activeMode === 'quiz' && isGameActive) playQuizVoice();
           else if (activeMode === 'karuta' && isGameActive) playCurrentVoice();
           else if (activeMode === 'puzzle' && isGameActive) {
-            const uid = selectedPuzzlePieceUid ||
-              (gpNavTargetElements[gpNavIndex] && gpNavTargetElements[gpNavIndex].classList.contains('puzzle-piece')
-                ? gpNavTargetElements[gpNavIndex].id : null);
+            const focused = gpNavTargetElements[gpNavIndex];
+            const focusedPiece = focused && (focused.classList.contains('puzzle-piece')
+              ? focused : focused.querySelector('.puzzle-piece'));
+            const uid = selectedPuzzlePieceUid || (focusedPiece ? focusedPiece.id : null);
             const piece = [...puzzleTrayPieces, ...puzzleSlots].find(p => p && p.uid === uid);
             if (piece) {
               piece.currentRotation = (piece.currentRotation + 90) % 360;
@@ -2807,6 +2814,7 @@
 
       pieceEl.style.backgroundImage = `url('${imgSrc}')`;
       pieceEl.style.backgroundPosition = `${xPos}% ${yPos}%`;
+      pieceEl.style.setProperty('--rot', piece.currentRotation + 'deg');
       pieceEl.style.transform = `rotate(${piece.currentRotation}deg)`;
 
       pieceEl.addEventListener("dragstart", (e) => {
